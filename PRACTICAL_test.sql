@@ -36,8 +36,8 @@ CREATE TABLE Transactions (
     borrow_date DATE,
     return_date DATE,
     fine_amount DECIMAL(10, 2) DEFAULT 0.00,
-    FOREIGN KEY (member_id) REFERENCES Members(member_id),
-    FOREIGN KEY (book_id) REFERENCES Books(book_id)
+    FOREIGN KEY (member_id) REFERENCES Members(member_id) ON DELETE CASCADE,
+    FOREIGN KEY (book_id) REFERENCES Books(book_id) ON DELETE CASCADE
 );
 
 -- Insert 10 Rows into Authors
@@ -97,8 +97,6 @@ SELECT * FROM authors;
 SELECT * FROM members;
 SELECT * FROM transactions;
 
-
-
 -- 1.
 
 
@@ -120,12 +118,8 @@ SET available_copies = available_copies + 1
 WHERE book_id = 101;
 
 
-DELETE FROM Members 
-WHERE member_id NOT IN (
-    SELECT DISTINCT member_id 
-    FROM Transactions 
-    WHERE borrow_date >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR)
-);
+DELETE FROM members
+WHERE member_id IN(SELECT DISTINCT member_id FROM transactions WHERE TIMESTAMPDIFF(year,borrow_date,curdate())>=1);
 
 
 SELECT * FROM Books 
